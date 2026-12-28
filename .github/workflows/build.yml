@@ -1,0 +1,16 @@
+name: Build NXStream
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Setup deps
+        run: python3 setup-deps.py
+      - name: Build iOS (unsigned)
+        run: xcodebuild -project Moonlight.xcodeproj -scheme Moonlight -destination 'generic/platform=iOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
+      - name: Build tvOS (unsigned)
+        run: xcodebuild -project Moonlight.xcodeproj -scheme 'Moonlight TV' -destination 'generic/platform=tvOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
