@@ -151,6 +151,17 @@
         NSEntityDescription* entity = [NSEntityDescription entityForName:@"Settings" inManagedObjectContext:_managedObjectContext];
         Settings* settings = [[Settings alloc] initWithEntity:entity insertIntoManagedObjectContext:_managedObjectContext];
         
+        // NXStream defaults for LAN streaming from a Mac host (new installs
+        // only; existing settings records are returned unchanged below):
+        // 1080p60, HEVC, 40 Mbps, HDR off. Seeded here instead of editing
+        // the Core Data model defaults to avoid a model version change.
+        settings.width = [NSNumber numberWithInteger:1920];
+        settings.height = [NSNumber numberWithInteger:1080];
+        settings.framerate = [NSNumber numberWithInteger:60];
+        settings.bitrate = [NSNumber numberWithInteger:40000];
+        settings.preferredCodec = CODEC_PREF_HEVC;
+        settings.enableHdr = NO;
+
         return settings;
     } else {
         // we should only ever have 1 settings object stored

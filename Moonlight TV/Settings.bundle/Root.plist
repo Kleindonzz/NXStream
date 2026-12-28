@@ -64,7 +64,7 @@
 			<key>Key</key>
 			<string>bitrate</string>
 			<key>DefaultValue</key>
-			<string>20000</string>
+			<string>40000</string>
 			<key>Titles</key>
 			<array>
 				<string>0.5 Mbps</string>
@@ -74,6 +74,7 @@
 				<string>10 Mbps</string>
 				<string>20 Mbps</string>
 				<string>25 Mbps</string>
+				<string>40 Mbps</string>
 				<string>50 Mbps</string>
 				<string>70 Mbps</string>
 				<string>80 Mbps</string>
@@ -89,6 +90,7 @@
 				<string>10000</string>
 				<string>20000</string>
 				<string>25000</string>
+				<string>40000</string>
 				<string>50000</string>
 				<string>70000</string>
 				<string>80000</string>
@@ -184,7 +186,7 @@
 			<key>Key</key>
 			<string>preferredCodec</string>
 			<key>DefaultValue</key>
-			<string>0</string>
+			<string>2</string>
 			<key>Values</key>
 			<array>
 				<string>0</string>
