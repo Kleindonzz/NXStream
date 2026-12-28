@@ -1398,8 +1398,15 @@ const int FrontViewPositionNone = 0xff;
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
     [self setNeedsUpdateOfPrefersPointerLocked];
-    if (@available(iOS 27.1, *)) {
-        [self setNeedsUpdateOfVerticalBarConfiguration];
+    // setNeedsUpdateOfVerticalBarConfiguration is iOS 27.1+ and is not
+    // declared in the macos-26 CI SDK headers, so call it dynamically;
+    // @available alone does not make an undeclared selector compile.
+    SEL verticalBarSelector = NSSelectorFromString(@"setNeedsUpdateOfVerticalBarConfiguration");
+    if ([self respondsToSelector:verticalBarSelector]) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+        [self performSelector:verticalBarSelector];
+#pragma clang diagnostic pop
     }
 }
 
