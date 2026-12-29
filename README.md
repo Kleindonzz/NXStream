@@ -1,3 +1,18 @@
+# NXStream
+
+NXStream 是为 [NX2Apple-Stream](https://github.com/Kleindonzz/NX2Apple-Stream) 配套的局域网串流客户端：游戏在 macOS 启动台上运行，画面和声音串流到 iPhone / Apple TV，手柄可连接手机/电视把控制信号传回电脑，也可直连电脑、客户端只负责音视频。
+
+基于 [Moonlight iOS/tvOS](https://github.com/moonlight-stream/moonlight-ios)（GPL-3.0）改版，协议核心未改动。改动包括：
+
+- 显示名 NXStream（iOS + tvOS），Bundle ID `com.kleindonzz.nxstream`
+- 默认串流参数：1920×1080、60fps、HEVC、40Mbps、HDR 关闭（新安装生效）
+- GitHub Actions 云编译：手动触发即编译 iOS + tvOS、打包未签名 IPA 并自动发布 Release（需自签后安装）
+- 修复记录见 [CHANGELOG.md](CHANGELOG.md)，每次修复都会记录
+
+主机端使用 [Sunshine](https://github.com/LizardByte/Sunshine)（建议 2026.914 或更新），在 NX2Apple-Stream 启动台的「设置 → 常规 → 串流」里启停和配对。
+
+---
+
 # Moonlight iOS/tvOS
 
 [![CI](https://github.com/moonlight-stream/moonlight-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/moonlight-stream/moonlight-ios/actions/workflows/ci.yml)
