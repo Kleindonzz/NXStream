@@ -11,6 +11,24 @@ jobs:
       - name: Setup deps
         run: python3 setup-deps.py
       - name: Build iOS (unsigned)
-        run: xcodebuild -project Moonlight.xcodeproj -scheme Moonlight -destination 'generic/platform=iOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project Moonlight.xcodeproj -scheme Moonlight -destination 'generic/platform=iOS' -configuration Release -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
       - name: Build tvOS (unsigned)
-        run: xcodebuild -project Moonlight.xcodeproj -scheme 'Moonlight TV' -destination 'generic/platform=tvOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project Moonlight.xcodeproj -scheme 'Moonlight TV' -destination 'generic/platform=tvOS' -configuration Release -derivedDataPath build/tvos CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned IPAs
+        run: |
+          set -e
+          for p in ios tvos; do
+            app=$(find build/$p/Build/Products -maxdepth 2 -name '*.app' | head -1)
+            echo "$p app: $app"
+            test -n "$app"
+            rm -rf Payload && mkdir Payload
+            cp -R "$app" Payload/
+            zip -qry "NXStream-$p-unsigned.ipa" Payload
+            rm -rf Payload
+          done
+          ls -lh *.ipa
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NXStream-unsigned-ipa
+          path: '*.ipa'
