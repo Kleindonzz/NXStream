@@ -55,6 +55,7 @@
     NSCache* _boxArtCache;
     bool _background;
     BOOL _largeAppTiles;
+    BOOL _autoLaunchedLauncher;
 #if TARGET_OS_TV
     UITapGestureRecognizer* _menuRecognizer;
 #endif
@@ -273,6 +274,7 @@ static NSMutableSet* hostList;
                 [self->_appManager stopRetrieving];
                 [self->_appManager retrieveAssetsFromHost:host];
                 [self hideLoadingFrame: nil];
+                [self maybeAutoLaunchLauncherForHost:host];
             });
         }
     });
@@ -365,6 +367,7 @@ static NSMutableSet* hostList;
     
     [_appManager stopRetrieving];
     _showHiddenApps = NO;
+    _autoLaunchedLauncher = NO;
     _selectedHost = nil;
     _sortedAppList = nil;
     
@@ -581,6 +584,11 @@ static NSMutableSet* hostList;
             self->_showHiddenApps = YES;
             [self hostClicked:host view:view];
         }]];
+        NSNumber* autoLaunchPref = [[NSUserDefaults standardUserDefaults] objectForKey:@"nxAutoLaunchLauncher"];
+        BOOL autoLaunchOn = autoLaunchPref == nil || [autoLaunchPref boolValue];
+        [longClickAlert addAction:[UIAlertAction actionWithTitle:autoLaunchOn ? @"Auto-open NX2Apple: On" : @"Auto-open NX2Apple: Off" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action){
+            [[NSUserDefaults standardUserDefaults] setBool:!autoLaunchOn forKey:@"nxAutoLaunchLauncher"];
+        }]];
         
 #if !TARGET_OS_TV
         if (host.isNvidiaServerSoftware) {
@@ -696,6 +704,32 @@ static NSMutableSet* hostList;
         textField.inlinePredictionType = UITextInlinePredictionTypeNo;
     }];
     [[self activeViewController] presentViewController:alertController animated:YES completion:nil];
+}
+
+// NXStream: connecting to a host goes straight into the NX2Apple launcher app when the host
+// offers one, instead of stopping at the app list. Default on; the host long-press menu toggles
+// it (NSUserDefaults "nxAutoLaunchLauncher"). Manual selection (Desktop etc.) is untouched:
+// backing out to the host list re-arms this, and it fires once per host selection.
+- (void) maybeAutoLaunchLauncherForHost:(TemporaryHost*)host {
+    if (_autoLaunchedLauncher || host != _selectedHost) {
+        return;
+    }
+    NSNumber* pref = [[NSUserDefaults standardUserDefaults] objectForKey:@"nxAutoLaunchLauncher"];
+    if (pref != nil && ![pref boolValue]) {
+        return;
+    }
+    for (TemporaryApp* app in host.appList) {
+        if ([app.name isEqualToString:@"NX2Apple"]) {
+            TemporaryApp* running = [self findRunningApp:host];
+            if (running != nil && ![running.name isEqualToString:@"NX2Apple"]) {
+                return; // something else is streaming; do not hijack it
+            }
+            _autoLaunchedLauncher = YES;
+            Log(LOG_I, @"Auto-launching NX2Apple launcher app");
+            [self appClicked:app view:nil];
+            return;
+        }
+    }
 }
 
 - (void) prepareToStreamApp:(TemporaryApp *)app {

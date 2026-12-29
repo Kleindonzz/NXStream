@@ -4,6 +4,9 @@
 
 ## 2026-12-29
 
+- 默认直达启动台：连接主机成功、应用列表刷新后，若主机有名为「NX2Apple」的应用则自动启动进入启动台，不停留在应用列表（每次选主机只触发一次，有其他应用正在串流时不打断；主机长按菜单可开关「Auto-open NX2Apple」，默认开）。手动选 Desktop 等路径不变。
+- 真机验证：已装 iPhone 并与 Mac 上 Sunshine 配对成功，应用列表显示 Desktop/Steam。
+
 - 独立建仓：从 fork 导入为独立公开仓库 Kleindonzz/NXStream，保留完整历史。
 - 云编译产物：workflow 新增未签名 IPA 打包（iOS + tvOS）、artifact 上传，并自动发布 Release（tag 按日期时间 `vYYYY.MM.DD-HHMM`）。此前编译成功但无产物，原因是 workflow 缺打包上传步骤。
 - README 新增 NXStream 功能说明。
